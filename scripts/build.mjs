@@ -135,7 +135,8 @@ async function doFetch(args) {
   const start = end - 24 * 3600e3;
   const p = kstParts(end);
   const dateStr = `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
-  const range = `${ymd(new Date(start - 24 * 3600e3))}-${ymd(new Date(end + 36 * 3600e3))}`;
+  // ESPN은 날짜 범위를 받지 않아서 하루씩 따로 받는다(전날~다음 날)
+  const dayList = [-1, 0, 1, 2].map(n => ymd(new Date(start + n * 24 * 3600e3)));
 
   const histFile = path.join(DATA, 'ranks.json');
   const hist = fs.existsSync(histFile) ? JSON.parse(fs.readFileSync(histFile, 'utf8')) : {};
@@ -146,9 +147,15 @@ async function doFetch(args) {
   const leagues = [], tonight = [];
   let failed = 0;
   for (const lg of LEAGUES) {
-    const sb = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${range}&limit=300`);
-    if (!sb) failed++;
-    const all = (sb?.events || []).map(ev => parseEvent(ev, lg)).filter(Boolean);
+    const seen = new Map();
+    let okDays = 0;
+    for (const day of dayList) {
+      const sb = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${day}&limit=200`);
+      if (sb) okDays++;
+      for (const ev of sb?.events || []) seen.set(String(ev.id), ev);
+    }
+    if (okDays < dayList.length) failed++;
+    const all = [...seen.values()].map(ev => parseEvent(ev, lg)).filter(Boolean);
     const games = all.filter(g => g.ms >= start && g.ms < end && g.state !== 'pre').sort((x, y) => x.ms - y.ms);
     tonight.push(...all.filter(g => g.ms >= end && g.ms < end + 24 * 3600e3));
     const tj = await getJson(`https://site.api.espn.com/apis/v2/sports/soccer/${lg.slug}/standings`);
@@ -167,8 +174,8 @@ async function doFetch(args) {
   for (const k of Object.keys(hist).sort().slice(0, -10)) delete hist[k];
 
   const total = leagues.reduce((n, l) => n + l.games.length, 0);
-  const out = { date: dateStr, label: `${p.m}월 ${p.d}일 ${p.w}요일 아침`, generatedAt: new Date().toISOString(), ok: failed < LEAGUES.length, total, leagues, tonight: tonight.map(g => ({ lg: g.lg, t: g.t, h: g.h, a: g.a })), notifications: [] };
-  if (!out.ok) { console.log('모든 리그를 불러오지 못했어요. 기존 파일을 그대로 둡니다.'); process.exit(1); }
+  const out = { date: dateStr, label: `${p.m}월 ${p.d}일 ${p.w}요일 아침`, generatedAt: new Date().toISOString(), ok: failed === 0, total, leagues, tonight: tonight.map(g => ({ lg: g.lg, t: g.t, h: g.h, a: g.a })), notifications: [] };
+  if (!out.ok) { console.log('일부 결과를 불러오지 못했어요. 틀린 결과를 보내지 않도록 기존 파일을 그대로 둡니다.'); process.exit(1); }
 
   out.notifications = await renderImages(out);
   fs.mkdirSync(DATA, { recursive: true });
