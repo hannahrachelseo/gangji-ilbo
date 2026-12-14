@@ -26,7 +26,7 @@ const KO = {
   'west ham united': '웨스트햄', 'wolverhampton wanderers': '울버햄프턴', 'burnley': '번리', 'leicester city': '레스터', 'southampton': '사우샘프턴',
   'barcelona': '바르셀로나', 'real madrid': '레알 마드리드', 'atletico madrid': '아틀레티코', 'real betis': '베티스', 'sevilla': '세비야',
   'real sociedad': '소시에다드', 'athletic club': '빌바오', 'villarreal': '비야레알', 'alaves': '알라베스', 'racing santander': '라싱',
-  'deportivo la coruna': '데포르티보', 'osasuna': '오사수나', 'rayo vallecano': '라요', 'espanyol': '에스파뇰', 'valencia': '발렌시아',
+  'deportivo la coruna': '데포르티보', 'deportivo': '데포르티보', 'rc deportivo': '데포르티보', 'athletic bilbao': '빌바오', 'atletico': '아틀레티코', 'celta': '셀타', 'psg': '파리 생제르맹', 'inter': '인테르', 'inter milan': '인테르', 'tottenham': '토트넘', 'brighton': '브라이튼', 'wolves': '울버햄프턴', 'osasuna': '오사수나', 'rayo vallecano': '라요', 'espanyol': '에스파뇰', 'valencia': '발렌시아',
   'celta vigo': '셀타', 'levante': '레반테', 'getafe': '헤타페', 'elche': '엘체', 'malaga': '말라가', 'girona': '지로나', 'mallorca': '마요르카', 'real oviedo': '오비에도',
   'bayern munich': '바이에른 뮌헨', 'borussia dortmund': '도르트문트', 'bayer leverkusen': '레버쿠젠', 'rb leipzig': '라이프치히',
   'eintracht frankfurt': '프랑크푸르트', 'vfb stuttgart': '슈투트가르트', 'tsg hoffenheim': '호펜하임', 'sc freiburg': '프라이부르크',
@@ -52,7 +52,7 @@ const KOREANS = {
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const nameKey = s => norm(s).split(/[^a-z]+/).filter(Boolean).sort().join(' ');
 const KOREAN_KEYS = Object.fromEntries(Object.entries(KOREANS).map(([en, ko]) => [nameKey(en), ko]));
-const ko = team => KO[norm(team.displayName)] || KO[norm(team.shortDisplayName)] || team.shortDisplayName || team.displayName;
+const ko = team => KO[norm(team.displayName)] || KO[norm(team.shortDisplayName)] || KO[norm(team.name)] || KO[norm(team.location)] || team.shortDisplayName || team.displayName;
 
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 const kstParts = ms => { const d = new Date(ms + KST); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: DAYS[d.getUTCDay()], hh: String(d.getUTCHours()).padStart(2, '0'), mm: String(d.getUTCMinutes()).padStart(2, '0') }; };
@@ -233,7 +233,7 @@ async function renderImages(out) {
     await page.setViewport({ width: 1200, height: 600 });
     fs.mkdirSync(path.join(ROOT, 'data/img'), { recursive: true });
     for (const j of jobs) {
-      await page.setContent(j.html, { waitUntil: 'networkidle0', timeout: 30000 }).catch(e => console.log('setContent', e.message));
+      await page.setContent(j.html, { waitUntil: 'networkidle2', timeout: 20000 }).catch(e => console.log('setContent', e.message));
       await page.evaluate(() => document.fonts.ready).catch(() => {});
       await page.screenshot({ path: path.join(ROOT, j.file) });
     }
