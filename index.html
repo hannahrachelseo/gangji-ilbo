@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6eefc">
+<title>강지일보</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6eefc; --bg2:#fdeef5; --card:#ffffff; --soft:#f4ecfb; --ink:#3a2f52; --mute:#8a7ea0; --line:#eadff5;
+  --lilac:#e3d1f4; --accent:#8d68d8; --accent-ink:#ffffff; --pink:#ff8fb5; --up:#1f9a67; --down:#d4506a;
+  --shadow:0 12px 28px -18px rgba(110,70,170,.55);
+  --display:"Dongle","Gowun Dodum",system-ui,sans-serif; --body:"Gowun Dodum",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#1a1524; --bg2:#21172a; --card:#272036; --soft:#30283f; --ink:#f4eefb; --mute:#b0a4c6; --line:#3a304d;
+  --lilac:#4b3b66; --accent:#bfa4ff; --accent-ink:#221a36; --pink:#ff9dbf; --up:#6ad9a5; --down:#ff93a6; --shadow:0 12px 28px -18px rgba(0,0,0,.8)}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(170deg,var(--bg),var(--bg2)) fixed var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+main{max-width:460px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2{font-family:var(--display);font-weight:700;font-size:32px;line-height:1;margin:0;text-wrap:balance}
+img{max-width:100%}
+.num{font-variant-numeric:tabular-nums}
+.logo{flex:none;width:46px;height:46px;object-fit:contain}
+.logo.sm{width:28px;height:28px}
+.badge{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;background:var(--lilac);border-radius:14px;font-family:system-ui,sans-serif;font-weight:800;font-size:12px}
+.badge.sm{width:28px;height:28px;font-size:8.5px;border-radius:9px}
+.top{display:flex;align-items:center;gap:12px}
+.top h1{font-family:var(--display);font-weight:700;font-size:50px;line-height:.9;margin:0;white-space:nowrap}
+.top h1 span{color:var(--pink);font-size:.6em;font-family:system-ui,sans-serif}
+.top p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.top .grow{flex:1;min-width:0}
+.switch{display:flex;align-items:center;gap:8px;border:0;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:9px 14px;font-size:13.5px;white-space:nowrap}
+.switch i{width:32px;height:19px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:2.5px;left:2.5px;width:14px;height:14px;border-radius:50%;background:var(--card);transition:left .15s}
+.switch[aria-pressed="true"] i{background:var(--accent)}
+.switch[aria-pressed="true"] i::after{left:15.5px}
+.notif{background:var(--card);border-radius:30px;padding:16px 14px 14px;box-shadow:var(--shadow)}
+.notif h3{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;margin:2px 4px 6px}
+.lgname{display:inline-block;margin:10px 0 6px;padding:2px 12px;border-radius:999px;background:var(--lilac);font-size:12.5px}
+.row{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:7px;padding:6px 8px;border-radius:16px}
+.row:nth-of-type(odd){background:var(--soft)}
+.row .n{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere;color:var(--mute)}
+.row .n:first-child{text-align:right}
+.row .n.w{color:var(--ink);font-weight:700}
+.row .s{font-family:var(--display);font-weight:700;font-size:30px;line-height:.9;min-width:62px;text-align:center;white-space:nowrap}
+.cap{font-size:12.5px;color:var(--mute);margin:8px 6px 0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:8px 15px;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.league{display:flex;flex-direction:column;gap:12px}
+.league>h2{display:flex;align-items:baseline;gap:8px}
+.league>h2 small{font-family:var(--body);font-weight:400;font-size:12.5px;color:var(--mute)}
+.none{border:2px dashed var(--line);border-radius:22px;padding:16px;color:var(--mute);font-size:14px;text-align:center}
+.card{background:var(--card);border-radius:28px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.card.fav{box-shadow:0 0 0 3px var(--pink),var(--shadow)}
+.meta{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);flex-wrap:wrap;min-height:30px}
+.chip{border-radius:999px;padding:2px 10px;font-size:12px;background:var(--lilac);color:var(--ink)}
+.chip.kr{background:var(--soft)}
+.star{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;padding:2px 4px;color:var(--line)}
+.star[aria-pressed="true"]{color:#f5b301}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
+.mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sc{font-family:var(--display);font-weight:700;font-size:64px;line-height:.9;white-space:nowrap}
+.pill{border-radius:999px;background:var(--ink);color:var(--card);font-size:12px;padding:2px 12px;white-space:nowrap}
+button.pill{border:0;background:var(--accent);color:var(--accent-ink);font-size:13px;padding:6px 14px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;color:var(--mute)}
+.goals div{text-align:center}
+.goals .og{grid-column:1/-1}
+.rank{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:16px;background:var(--soft);padding:9px 12px;font-size:13.5px;text-align:left}
+.rank span{flex:1}
+.rank span:last-of-type{text-align:right}
+.rank em{font-style:normal;color:var(--mute);font-size:12px;flex:none}
+.up{color:var(--up)}.down{color:var(--down)}
+.hl{display:block;text-align:center;text-decoration:none;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:11px;font-size:14.5px}
+.empty{background:var(--card);border-radius:30px;box-shadow:var(--shadow);text-align:center;padding:26px 18px}
+.moon{width:74px;height:74px;border-radius:50%;margin:0 auto 6px;box-shadow:inset -20px -8px 0 0 var(--pink);transform:rotate(-20deg)}
+.empty p{margin:0;font-family:var(--display);font-weight:700;font-size:34px;line-height:1}
+.empty small{display:block;margin-top:6px;color:var(--mute);font-size:13.5px}
+.tn{display:flex;align-items:center;gap:8px;background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:10px 14px;font-size:14px}
+.tn time{font-family:var(--display);font-weight:700;font-size:28px;line-height:.9;color:var(--accent);flex:none;margin-right:4px}
+.tn span{flex:1;min-width:0}
+.tn small{color:var(--mute);font-size:12px;flex:none}
+.tblwrap{background:var(--card);box-shadow:var(--shadow);border-radius:26px;padding:8px 12px 12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 4px;text-align:center;white-space:nowrap}
+th{font-weight:400;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line)}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td:nth-child(2) div{display:flex;align-items:center;gap:8px}
+td:nth-child(6){font-weight:700}
+tr.mark td{background:var(--lilac)}
+tr.mark td:first-child{border-radius:12px 0 0 12px}tr.mark td:last-child{border-radius:0 12px 12px 0}
+.gate{width:100%;border:2px dashed var(--accent);color:var(--accent);background:none;border-radius:22px;padding:16px}
+.set{background:var(--card);box-shadow:var(--shadow);border-radius:28px;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.set label,.set .lb{font-weight:700;font-size:14.5px;display:block;margin-bottom:8px}
+.set input[type=text],.set textarea{width:100%;font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:16px;padding:11px 14px}
+.set textarea{font-size:11px;height:92px;font-family:ui-monospace,monospace;word-break:break-all}
+.teams{display:flex;flex-wrap:wrap;gap:6px}
+.teams button{border:0;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.teams button[aria-pressed="true"]{background:var(--pink);color:#fff}
+.set .sub{font-size:12.5px;color:var(--mute);margin:8px 2px 0}
+.ghost{border:0;background:var(--soft);border-radius:999px;padding:11px;width:100%}
+.solid{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:11px;width:100%}
+details summary{cursor:pointer;font-weight:700;font-size:14.5px;margin-bottom:8px}
+.us{display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center;padding-top:14px}
+.pola{position:relative;width:74%;background:#fff;padding:12px 12px 6px;border-radius:10px;box-shadow:0 16px 30px -18px rgba(90,50,150,.7);transform:rotate(-3deg);margin:0}
+.pola::before{content:"";position:absolute;top:-13px;left:50%;width:92px;height:26px;margin-left:-46px;background:var(--pink);opacity:.55;border-radius:3px;transform:rotate(4deg)}
+.pola img{display:block;width:100%;border-radius:4px}
+.pola .ph{display:grid;place-items:center;width:100%;aspect-ratio:5/4;border:0;border-radius:4px;background:#f4ecfb;color:#8a7ea0;font-size:14px}
+.pola figcaption{font-family:var(--display);font-size:28px;line-height:1.1;color:#3a2f52;padding:6px 0 2px}
+.dedi{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.02;margin:0;max-width:11em;text-wrap:balance}
+.dedi span{color:var(--pink)}
+.us small{color:var(--mute);font-size:12px;max-width:34em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="grow">
+    <h1>강지일보 <span>&#9829;&#xFE0E;</span></h1>
+    <p id="today">불러오는 중…</p>
+  </div>
+  <button class="switch" id="spoilerBtn" aria-pressed="false"><i></i>스포 방지</button>
+</header>
+
+<section class="notif" aria-label="오늘 아침 결과">
+  <h3 id="notifTitle"></h3>
+  <div id="notifBody"></div>
+</section>
+
+<nav class="tabs" id="tabs" aria-label="리그 고르기"></nav>
+<div id="list" style="display:flex;flex-direction:column;gap:22px"></div>
+
+<section aria-labelledby="tnH" style="display:flex;flex-direction:column;gap:12px">
+  <h2 id="tnH">오늘 밤 볼만한 경기</h2>
+  <div id="tonight" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section aria-labelledby="stH" id="standings" style="display:flex;flex-direction:column;gap:12px">
+  <h2 id="stH">전체 순위</h2>
+  <nav class="tabs" id="stTabs" aria-label="순위표 리그"></nav>
+  <div id="stBody"></div>
+  <p class="cap" style="margin-top:0">▲▼는 어젯밤 경기를 치른 팀의 순위가 전날보다 몇 칸 바뀌었는지예요.</p>
+</section>
+
+<section aria-labelledby="setH" style="display:flex;flex-direction:column;gap:12px">
+  <h2 id="setH">채광광 취향 설정</h2>
+  <div class="set">
+    <div>
+      <span class="lb">아침 7시 알림</span>
+      <button class="solid" id="pushBtn">알림 켜기</button>
+      <p class="sub" id="pushMsg">켜면 앱을 닫아 둬도 아침 7시에 결과가 와요.</p>
+      <div id="pushBox" hidden>
+        <textarea id="pushCode" readonly aria-label="알림 등록 코드"></textarea>
+        <button class="ghost" id="pushCopy" style="margin-top:8px">등록 코드 복사하기</button>
+        <p class="sub">이 코드를 강지(한나)에게 한 번만 보내 주세요. 등록되면 다음 날 아침부터 알림이 와요.</p>
+      </div>
+    </div>
+    <div>
+      <label for="favPlayer">최애 선수</label>
+      <input type="text" id="favPlayer" list="scorers" placeholder="예: Mbappe" autocomplete="off">
+      <datalist id="scorers"></datalist>
+      <p class="sub">이 선수가 골을 넣은 경기는 맨 위로 올라와요. 영문 이름으로 적어 주세요.</p>
+    </div>
+    <div id="favTeams"></div>
+  </div>
+</section>
+
+<footer class="us">
+  <figure class="pola">
+    <div id="photoSlot"></div>
+    <figcaption>강지 &#9829;&#xFE0E; 채광광</figcaption>
+  </figure>
+  <input type="file" id="photoInput" accept="image/*" hidden>
+  <p class="dedi">이 앱을 강지가 너무너무너무 사랑하는 채광광에게 바칩니다... <span>&#9829;&#xFE0E;</span> 잘 써주이소!</p>
+  <small id="foot"></small>
+</footer>
+</main>
+<script>
+const LG={epl:'프리미어리그',laliga:'라리가',ucl:'챔피언스리그',uel:'유로파리그',kbo:'KBO'};
+const ORDER=['epl','laliga','ucl','uel','kbo'];
+const KEY='gangji-ilbo';
+let S={spoiler:false,stars:[],favTeams:[],favPlayer:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if('caches' in window)caches.open('gj-settings').then(c=>c.put('settings',new Response(JSON.stringify({spoiler:S.spoiler})))).catch(()=>{})};
+let D=null,tab='all',stTab='epl',shown=new Set(),mark=[],stOpen=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&u.startsWith('https://');
+const logo=(t,sm)=>okUrl(t.logo)?`<img class="logo${sm?' sm':''}" src="${esc(t.logo)}" alt="" loading="lazy" data-abbr="${esc(t.abbr)}">`:`<span class="badge${sm?' sm':''}">${esc(t.abbr)}</span>`;
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.classList.contains('logo')){const b=document.createElement('span');b.className='badge'+(i.classList.contains('sm')?' sm':'');b.textContent=i.dataset.abbr||'';i.replaceWith(b)}},true);
+
+const games=()=>D?D.leagues.flatMap(l=>l.games):[];
+const table=k=>D?.leagues.find(l=>l.key===k)?.table||[];
+const rankOf=(k,id)=>table(k).find(r=>r.id===id);
+const arrow=d=>d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="down">▼${-d}</b>`:'';
+const favHit=g=>{const p=S.favPlayer.trim().toLowerCase();return p.length>1&&g.goals.some(x=>x.name.toLowerCase().includes(p))};
+const favTeam=g=>S.favTeams.includes(g.h.id)||S.favTeams.includes(g.a.id);
+const isFav=g=>favTeam(g)||favHit(g);
+const hidden=g=>S.spoiler&&!shown.has(g.id);
+const verdict=g=>g.state!=='post'?g.status:g.h.score===g.a.score?'무승부':(g.h.score>g.a.score?g.h.name:g.a.name)+' 승';
+
+function renderNotif(){
+  const n=games().length;
+  if(!n){$('notifTitle').textContent='어젯밤엔 경기가 없었어요';$('notifBody').innerHTML='<p class="cap" style="margin:0 4px">푹 자고 일어난 아침이길!</p>';return}
+  $('notifTitle').textContent=`어젯밤 ${n}경기 결과`+(S.spoiler?' (스코어 가림)':'');
+  $('notifBody').innerHTML=D.leagues.filter(l=>l.games.length).map(l=>`<div><span class="lgname">${esc(l.name)}</span>${l.games.map(g=>{
+    const sp=S.spoiler,hw=!sp&&g.h.score>g.a.score,aw=!sp&&g.a.score>g.h.score;
+    return `<div class="row"><span class="n${hw?' w':''}">${esc(g.h.name)}</span>${logo(g.h,1)}<span class="s num">${sp?'? - ?':g.h.score+' - '+g.a.score}</span>${logo(g.a,1)}<span class="n${aw?' w':''}">${esc(g.a.name)}</span></div>`}).join('')}</div>`).join('');
+}
+function card(g){
+  const hide=hidden(g),rh=rankOf(g.lg,g.h.id),ra=rankOf(g.lg,g.a.id);
+  const chips=[favTeam(g)?'<span class="chip">최애 팀</span>':'',(!hide&&favHit(g))?'<span class="chip">최애 선수 골</span>':'',...(g.kr||[]).map(k=>`<span class="chip kr">🇰🇷 ${esc(k)}</span>`)].join('');
+  const q=encodeURIComponent(`${g.h.name} ${g.a.name} 하이라이트`);
+  const gl=s=>g.goals.filter(x=>x.side===s).map(x=>esc(`${x.name} ${x.min}${x.tag?' '+x.tag:''}`)).join('<br>');
+  const og=g.goals.filter(x=>!x.side).map(x=>esc(`${x.name} ${x.min}${x.tag?' '+x.tag:''}`)).join(' · ');
+  return `<article class="card${isFav(g)?' fav':''}">
+    <div class="meta"><span>${esc(LG[g.lg])} · ${esc(g.t)}</span>${chips}<button class="star" data-star="${esc(g.id)}" aria-pressed="${S.stars.includes(g.id)}" aria-label="관심 경기 별표">★</button></div>
+    <div class="score"><div class="tm">${logo(g.h)}<span>${esc(g.h.name)}</span></div>
+      <div class="mid"><span class="sc num">${hide?'? - ?':g.h.score+' - '+g.a.score}</span>${hide?`<button class="pill" data-show="${esc(g.id)}">스코어 보기</button>`:`<span class="pill">${esc(verdict(g))}</span>`}</div>
+      <div class="tm">${logo(g.a)}<span>${esc(g.a.name)}</span></div></div>
+    ${hide?'':`${g.goals.length?`<div class="goals"><div>${gl('h')}</div><div>${gl('a')}</div>${og?`<div class="og">${og}</div>`:''}</div>`:''}
+    ${rh&&ra?`<button class="rank" data-rank="${esc(g.id)}" aria-label="전체 순위에서 두 팀 보기"><span class="num">${rh.rank}위 ${arrow(rh.delta)}</span><em>순위 보기</em><span class="num">${arrow(ra.delta)} ${ra.rank}위</span></button>`:''}`}
+    <a class="hl" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">하이라이트 바로 보기</a>
+  </article>`;
+}
+function renderList(){
+  if(!games().length){$('list').innerHTML=`<div class="empty"><div class="moon"></div><p>오늘 새벽엔 경기가 없었어요</p><small>채광광, 오늘은 축구 대신 강지 생각하기.</small></div>`;return}
+  const sort=a=>[...a].sort((x,y)=>isFav(y)-isFav(x));
+  let html='';
+  if(tab==='star'){
+    const gs=sort(games().filter(g=>S.stars.includes(g.id)||isFav(g)));
+    html=gs.length?`<section class="league"><h2>관심 경기 <small>${gs.length}경기</small></h2>${gs.map(card).join('')}</section>`:'<div class="none">아직 관심 경기가 없어요. 경기 카드의 ★를 누르거나 아래에서 최애 팀·선수를 골라 보세요.</div>';
+  }else for(const k of ORDER){
+    if(tab!=='all'&&tab!==k)continue;
+    const gs=sort(D.leagues.find(l=>l.key===k)?.games||[]);
+    if(!gs.length&&tab==='all'&&k==='kbo')continue;
+    const body=gs.length?gs.map(card).join(''):`<div class="none">${k==='kbo'?'2027 시즌이 개막하면 여기에 야구 결과가 떠요.':'어젯밤엔 경기가 없었어요.'}</div>`;
+    html+=`<section class="league"><h2>${LG[k]} <small>${gs.length?gs.length+'경기':''}</small></h2>${body}</section>`;
+  }
+  $('list').innerHTML=html;
+}
+function renderTabs(){
+  const n=games().filter(g=>S.stars.includes(g.id)||isFav(g)).length;
+  $('tabs').innerHTML=[['all','전체'],['star','★ 관심'+(n?' '+n:'')],...ORDER.map(k=>[k,LG[k]])].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
+  const have=D.leagues.filter(l=>l.table.length);
+  if(!have.some(l=>l.key===stTab)&&have[0])stTab=have[0].key;
+  $('stTabs').innerHTML=have.map(l=>`<button data-st="${l.key}" aria-pressed="${stTab===l.key}">${esc(l.name)}</button>`).join('');
+}
+function renderTable(){
+  if(S.spoiler&&!stOpen){$('stBody').innerHTML='<button class="gate" id="gate">순위표 보기 (어젯밤 결과가 드러나요)</button>';return}
+  const rows=table(stTab);
+  $('stBody').innerHTML=rows.length?`<div class="tblwrap"><table class="num"><thead><tr><th>순위</th><th>팀</th><th>승</th><th>무</th><th>패</th><th>승점</th><th>변동</th></tr></thead><tbody>${rows.map(r=>`<tr class="${mark.includes(r.id)||S.favTeams.includes(r.id)?'mark':''}"><td>${r.rank}</td><td><div>${logo(r,1)}${esc(r.name)}</div></td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.pts}</td><td>${arrow(r.delta)||'<span style="color:var(--mute)">-</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="none">순위표를 불러오지 못했어요.</div>';
+}
+function renderSet(){
+  $('spoilerBtn').setAttribute('aria-pressed',S.spoiler);
+  $('favTeams').innerHTML=D.leagues.filter(l=>l.table.length).map((l,i)=>`<details${i<2?' open':''}><summary>최애 팀 (${esc(l.name)})</summary><div class="teams">${l.table.map(r=>`<button data-fav="${esc(r.id)}" aria-pressed="${S.favTeams.includes(r.id)}">${esc(r.name)}</button>`).join('')}</div></details>`).join('');
+  const names=new Set();games().forEach(g=>g.goals.forEach(x=>{if(x.tag!=='자책골'&&x.name)names.add(x.name)}));
+  $('scorers').innerHTML=[...names].map(n=>`<option value="${esc(n)}">`).join('');
+}
+function renderTonight(){
+  $('tonight').innerHTML=D.tonight.length?D.tonight.map(g=>`<div class="tn"><time>${esc(g.t)}</time>${logo(g.h,1)}<span>${esc(g.h.name)} vs ${esc(g.a.name)}</span>${logo(g.a,1)}<small>${esc(LG[g.lg])}</small></div>`).join(''):'<div class="none">오늘 밤엔 예정된 경기가 없어요.</div>';
+}
+function render(){if(!D)return;renderNotif();renderTabs();renderList();renderTable()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!D)return;const d=b.dataset;
+  if(b.id==='spoilerBtn'){S.spoiler=!S.spoiler;shown.clear();stOpen=false;save();renderSet()}
+  else if(b.id==='gate'){stOpen=true}
+  else if(d.tab){tab=d.tab}
+  else if(d.st){stTab=d.st}
+  else if(d.show){shown.add(d.show)}
+  else if(d.star){S.stars=S.stars.includes(d.star)?S.stars.filter(x=>x!==d.star):[...S.stars,d.star].slice(-200);save()}
+  else if(d.fav){S.favTeams=S.favTeams.includes(d.fav)?S.favTeams.filter(x=>x!==d.fav):[...S.favTeams,d.fav];save();b.setAttribute('aria-pressed',S.favTeams.includes(d.fav))}
+  else if(d.rank){const g=games().find(x=>x.id===d.rank);mark=[g.h.id,g.a.id];stTab=g.lg;stOpen=true;render();$('standings').scrollIntoView({behavior:'smooth'});return}
+  else return;
+  render();
+});
+$('favPlayer').value=S.favPlayer;
+$('favPlayer').addEventListener('input',e=>{S.favPlayer=e.target.value;save();render()});
+
+// 사진: 이 폰에만 저장
+function renderPhoto(){
+  let src=null;try{src=localStorage.getItem(KEY+'-photo')}catch(e){}
+  $('photoSlot').innerHTML=src&&src.startsWith('data:image/')?`<img src="${src}" alt="우리 사진" id="photoImg">`:'<button class="ph" id="photoAdd">우리 사진 넣기</button>';
+}
+$('photoSlot').addEventListener('click',()=>$('photoInput').click());
+$('photoInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const s=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    try{localStorage.setItem(KEY+'-photo',c.toDataURL('image/jpeg',.85))}catch(err){}URL.revokeObjectURL(img.src);renderPhoto()};
+  img.src=URL.createObjectURL(f);
+});
+
+// 알림 등록
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function showSub(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){$('pushCode').value=JSON.stringify(sub);$('pushBox').hidden=false;$('pushBtn').textContent='알림 켜져 있음';$('pushMsg').textContent='이 폰은 알림을 받을 준비가 됐어요.'}
+}
+$('pushBtn').addEventListener('click',async()=>{
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){$('pushMsg').textContent='이 브라우저는 알림을 지원하지 않아요. 크롬에서 앱을 설치한 뒤 다시 눌러 주세요.';return}
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){$('pushMsg').textContent='알림 권한이 꺼져 있어요. 폰 설정에서 이 앱의 알림을 허용해 주세요.';return}
+    const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
+    const reg=await navigator.serviceWorker.ready;
+    await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(cfg.vapidPublic)});
+    await showSub();
+  }catch(err){$('pushMsg').textContent='알림을 켜지 못했어요: '+err.message}
+});
+$('pushCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('pushCode').value);$('pushCopy').textContent='복사했어요'}catch(e){$('pushCode').select();$('pushCopy').textContent='위 글자를 길게 눌러 복사해 주세요'}
+});
+
+async function load(){
+  try{
+    const res=await fetch('data/latest.json',{cache:'no-store'});
+    D=await res.json();
+    $('today').textContent=D.label;
+    $('foot').textContent=`${D.label} 기준 결과예요. 매일 아침 7시쯤 새로 바뀌어요. KBO는 2027 시즌 개막 후 추가돼요.`;
+    render();renderSet();renderTonight();
+  }catch(e){$('today').textContent='결과를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
+}
+renderPhoto();save();load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(showSub).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
