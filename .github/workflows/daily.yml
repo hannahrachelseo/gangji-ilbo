@@ -1,7 +1,13 @@
 name: daily
 on:
   schedule:
-    - cron: '35 21 * * *'   # 한국시간 06:35에 시작해서 07:00 직전까지 기다렸다가 결과를 받는다
+    # 깃허브 예약은 늦거나 빠질 수 있어서 여러 번 걸어 둔다. 먼저 도는 한 번만 알림을 보낸다.
+    - cron: '5 21 * * *'    # 한국시간 06:05 → 07:00 직전까지 기다렸다가 보냄
+    - cron: '25 21 * * *'   # 06:25
+    - cron: '45 21 * * *'   # 06:45
+    - cron: '5 22 * * *'    # 07:05 (앞의 것들이 빠졌을 때)
+    - cron: '35 22 * * *'   # 07:35
+    - cron: '30 23 * * *'   # 08:30
   workflow_dispatch:
     inputs:
       send:
@@ -17,18 +23,32 @@ concurrency: daily
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - run: npm install --no-audit --no-fund
+      - name: 설정 확인
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+        run: |
+          [ -n "$VAPID_PRIVATE" ] && echo "비밀 키: 등록됨" || echo "비밀 키: 없음"
+          [ -n "$PUSH_SUBSCRIPTIONS" ] && echo "폰 등록 코드: 등록됨" || echo "폰 등록 코드: 없음"
+      - name: 오늘 이미 보냈는지 확인
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/build.mjs check; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.check.outputs.skip != 'true'
+        run: npm install --no-audit --no-fund
       - name: 결과 받기 + 알림 그림 만들기
+        if: steps.check.outputs.skip != 'true'
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/build.mjs fetch --wait
           elif [ -n "${{ inputs.date }}" ]; then node scripts/build.mjs fetch --date=${{ inputs.date }}
           else node scripts/build.mjs fetch; fi
       - name: 저장소에 올리기
+        if: steps.check.outputs.skip != 'true'
         run: |
           git config user.name "gangji-bot"
           git config user.email "gangji-bot@users.noreply.github.com"
@@ -36,8 +56,11 @@ jobs:
           git diff --cached --quiet || git commit -qm "결과 업데이트"
           git push
       - name: 알림 보내기
-        if: github.event_name == 'schedule' || inputs.send
+        if: steps.check.outputs.skip != 'true' && (github.event_name == 'schedule' || inputs.send)
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
-        run: node scripts/build.mjs push
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then node scripts/build.mjs push; else node scripts/build.mjs push --force; fi
+          git add -A data
+          git diff --cached --quiet || { git commit -qm "알림 보냄 기록"; git push; }

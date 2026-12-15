@@ -245,8 +245,20 @@ async function renderImages(out) {
   return list;
 }
 
-async function doPush() {
+const sentFile = path.join(DATA, 'sent.json');
+const sentDate = () => { try { return JSON.parse(fs.readFileSync(sentFile, 'utf8')).date; } catch { return null; } };
+const todayKst = () => { const p = kstParts(Date.now() + 20 * 60e3); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };
+
+// 오늘 알림을 이미 보냈으면 예약 실행은 건너뛴다(예약을 여러 번 걸어 두기 때문)
+function doCheck() {
+  const skip = sentDate() === todayKst();
+  console.log(skip ? '오늘 알림은 이미 보냈어요. 건너뜁니다.' : '오늘 알림을 아직 보내지 않았어요.');
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `skip=${skip}\n`);
+}
+
+async function doPush(args) {
   const latest = JSON.parse(fs.readFileSync(path.join(DATA, 'latest.json'), 'utf8'));
+  if (!args.includes('--force') && sentDate() === latest.date) { console.log('이 날짜 알림은 이미 보냈어요.'); return; }
   let subs = [];
   try { const v = JSON.parse(process.env.PUSH_SUBSCRIPTIONS || '[]'); subs = Array.isArray(v) ? v : [v]; } catch { console.log('PUSH_SUBSCRIPTIONS 값을 읽지 못했어요.'); }
   if (!subs.length || !process.env.VAPID_PRIVATE) { console.log('알림 받을 폰이나 비밀 키가 아직 등록되지 않아 알림은 건너뜁니다.'); return; }
@@ -261,10 +273,12 @@ async function doPush() {
     }
   }
   console.log('push sent', sent, 'failed', bad);
+  if (sent > 0) fs.writeFileSync(sentFile, JSON.stringify({ date: latest.date, at: new Date().toISOString(), sent, failed: bad }));
   if (sent === 0 && bad > 0) process.exit(1);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === 'fetch') await doFetch(rest);
-else if (cmd === 'push') await doPush();
-else console.log('usage: build.mjs fetch|push');
+else if (cmd === 'push') await doPush(rest);
+else if (cmd === 'check') doCheck();
+else console.log('usage: build.mjs fetch|push|check');
