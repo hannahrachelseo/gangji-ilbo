@@ -40,6 +40,10 @@ const KO = {
   'red bull salzburg': '잘츠부르크', 'sk sturm graz': '슈투름 그라츠', 'shakhtar donetsk': '샤흐타르', 'dinamo zagreb': '디나모 자그레브',
   'olympiacos': '올림피아코스', 'paok salonika': 'PAOK', 'slavia prague': '슬라비아 프라하', 'sparta prague': '스파르타 프라하',
   'f.c. kobenhavn': '코펜하겐', 'fc midtjylland': '미트윌란', 'young boys': '영 보이스', 'fc basel': '바젤',
+  'como': '코모', 'viking fk': '바이킹', 'lask linz': 'LASK 린츠', 'lens': '랑스', 'sabah': '사바흐', 'aek athens': 'AEK 아테네',
+  's bratislava': '슬로반 브라티슬라바', 'slovan bratislava': '슬로반 브라티슬라바', 'union sg': '위니옹 SG', 'rb salzburg': '잘츠부르크',
+  'viktoria plzen': '빅토리아 플젠', 'rennes': '렌', 'levski sofia': '레프스키 소피아', 'ofi crete': 'OFI 크레타', 'omonia': '오모니아',
+  'nk celje': '첼레', 'torreense': '토레엔스', 'lech poznan': '레흐 포즈난', 'ararat-armenia': '아라라트-아르메니아', "hapoel be'er": '하포엘 베르셰바', 'lillestrom': '릴레스트룀',
   'jagiellonia bialystok': '야기엘로니아', 'ferencvaros': '페렌츠바로시', 'malmo ff': '말뫼', 'bodo/glimt': '보되/글림트', 'maccabi tel-aviv': '마카비 텔아비브',
 };
 // 한국 선수 표시용 명단(영문 표기 → 한글). 출전 명단에서 이름이 일치할 때만 표시된다.
@@ -49,7 +53,7 @@ const KOREANS = {
   'Yang Min-hyeok': '양민혁', 'Kim Ji-soo': '김지수', 'Yun Do-young': '윤도영', 'Park Seung-soo': '박승수', 'Cho Gue-sung': '조규성',
   'Lee Han-beom': '이한범', 'Jens Castrop': '옌스 카스트로프', 'Jeong Woo-yeong': '정우영', 'Hong Hyun-seok': '홍현석', 'Lee Tae-seok': '이태석',
 };
-const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/[đð]/g, 'd').replace(/ł/g, 'l').replace(/ı/g, 'i').trim();
 const nameKey = s => norm(s).split(/[^a-z]+/).filter(Boolean).sort().join(' ');
 const KOREAN_KEYS = Object.fromEntries(Object.entries(KOREANS).map(([en, ko]) => [nameKey(en), ko]));
 const ko = team => KO[norm(team.displayName)] || KO[norm(team.shortDisplayName)] || KO[norm(team.name)] || KO[norm(team.location)] || team.shortDisplayName || team.displayName;

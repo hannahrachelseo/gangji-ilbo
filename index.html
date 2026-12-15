@@ -296,7 +296,7 @@ document.addEventListener('click',e=>{
 });
 // 최애 선수 검색: 네 대회 전체 선수 명단(players.json)에서 찾는다
 let PLAYERS=null,playersLoading=null;
-const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[đð]/g,'d').replace(/ł/g,'l').replace(/ı/g,'i');
 function loadPlayers(){
   if(PLAYERS)return Promise.resolve(PLAYERS);
   return playersLoading||(playersLoading=fetch('data/players.json').then(r=>r.json()).then(j=>{PLAYERS=j.players.map(p=>({...p,k:fold(p.n)+' '+fold(p.t)}));return PLAYERS}).catch(()=>{playersLoading=null;return null}));
