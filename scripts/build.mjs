@@ -261,6 +261,9 @@ async function doPush(args) {
   if (!args.includes('--force') && sentDate() === latest.date) { console.log('이 날짜 알림은 이미 보냈어요.'); return; }
   let subs = [];
   try { const v = JSON.parse(process.env.PUSH_SUBSCRIPTIONS || '[]'); subs = Array.isArray(v) ? v : [v]; } catch { console.log('PUSH_SUBSCRIPTIONS 값을 읽지 못했어요.'); }
+  // 저장소 파일(subs.json)에 등록된 폰도 함께 보낸다
+  try { const f = JSON.parse(fs.readFileSync(path.join(ROOT, 'subs.json'), 'utf8')); subs.push(...(Array.isArray(f) ? f : [f])); } catch {}
+  subs = subs.filter(x => x && x.endpoint && x.keys);
   if (!subs.length || !process.env.VAPID_PRIVATE) { console.log('알림 받을 폰이나 비밀 키가 아직 등록되지 않아 알림은 건너뜁니다.'); return; }
   const webpush = (await import('web-push')).default;
   webpush.setVapidDetails(CONFIG.appUrl, CONFIG.vapidPublic, process.env.VAPID_PRIVATE);
