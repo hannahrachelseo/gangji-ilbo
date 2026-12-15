@@ -83,6 +83,7 @@ function parseEvent(ev, lg) {
   const st = ev.status?.type || {};
   const goals = (comp.details || []).filter(d => d.scoringPlay && !d.shootout).map(d => ({
     min: d.clock?.displayValue || '',
+    pid: d.athletesInvolved?.[0]?.id ? String(d.athletesInvolved[0].id) : '',
     name: d.athletesInvolved?.[0]?.shortName || d.athletesInvolved?.[0]?.displayName || '',
     tag: d.ownGoal ? '자책골' : d.penaltyKick ? 'PK' : '',
     side: d.ownGoal ? null : String(d.team?.id) === h.id ? 'h' : String(d.team?.id) === a.id ? 'a' : null,
@@ -110,16 +111,26 @@ function parseTable(json) {
   return rows;
 }
 
-async function koreansIn(lg, game) {
+let KR_IDS = null;
+function koreanIds() {
+  if (KR_IDS) return KR_IDS;
+  KR_IDS = new Map();
+  try { for (const p of JSON.parse(fs.readFileSync(path.join(DATA, 'players.json'), 'utf8')).players) if (p.kr) KR_IDS.set(p.id, p.n); } catch {}
+  return KR_IDS;
+}
+async function gameRoster(lg, game) {
   const j = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/summary?event=${game.id}`, 1);
-  const out = [];
+  const kr = [], ids = [];
   for (const team of j?.rosters || []) for (const r of team.roster || []) {
-    const koName = KOREAN_KEYS[nameKey(r.athlete?.displayName || r.athlete?.fullName)];
-    if (!koName) continue;
+    const id = r.athlete?.id ? String(r.athlete.id) : '';
     const played = r.starter === true || r.subbedIn === true || r.subbedIn?.didSub === true;
-    out.push(`${koName} ${r.starter === true ? '선발' : played ? '교체 출전' : '명단'}`);
+    if (id && played) ids.push(id);
+    const dn = r.athlete?.displayName || r.athlete?.fullName;
+    const koName = KOREAN_KEYS[nameKey(dn)] || (koreanIds().has(id) ? dn : null);
+    if (!koName) continue;
+    kr.push(`${koName} ${r.starter === true ? '선발' : played ? '교체 출전' : '명단'}`);
   }
-  return out;
+  return { kr, ids };
 }
 
 async function doFetch(args) {
@@ -165,7 +176,7 @@ async function doFetch(args) {
     const playedIds = new Set(games.flatMap(g => [g.h.id, g.a.id]));
     table.forEach(r => { r.delta = playedIds.has(r.id) && before[r.id] ? before[r.id] - r.rank : 0; });
     for (const g of games) {
-      try { const k = await koreansIn(lg, g); if (k.length) g.kr = k; } catch (e) { console.log('summary skipped', g.id, e.message); }
+      try { const r = await gameRoster(lg, g); if (r.kr.length) g.kr = r.kr; if (r.ids.length) g.lineup = r.ids; } catch (e) { console.log('summary skipped', g.id, e.message); }
     }
     console.log(lg.key, 'games', games.length, 'table', table.length);
     leagues.push({ key: lg.key, name: lg.name, games, table });
@@ -280,8 +291,38 @@ async function doPush(args) {
   if (sent === 0 && bad > 0) process.exit(1);
 }
 
+// 네 대회 전체 선수 명단(최애 선수 검색용). 일주일에 한 번만 새로 받는다.
+async function doPlayers(args) {
+  const file = path.join(DATA, 'players.json');
+  if (args.includes('--if-stale')) {
+    try { const old = JSON.parse(fs.readFileSync(file, 'utf8')); if (Date.now() - Date.parse(old.updatedAt) < 7 * 86400e3 && old.players.length > 500) { console.log('선수 명단은 최근 것이라 건너뜁니다.'); return; } } catch {}
+  }
+  const seen = new Map();
+  let teams = 0, failed = 0;
+  for (const lg of LEAGUES) {
+    const table = parseTable(await getJson(`https://site.api.espn.com/apis/v2/sports/soccer/${lg.slug}/standings`));
+    for (let i = 0; i < table.length; i += 4) {
+      await Promise.all(table.slice(i, i + 4).map(async t => {
+        const j = await getJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/teams/${t.id}/roster`, 2);
+        if (!j?.athletes) { failed++; return; }
+        teams++;
+        for (const a of j.athletes) {
+          const id = a.id ? String(a.id) : '';
+          if (!id || seen.has(id)) continue;
+          seen.set(id, { id, n: a.displayName || a.fullName || '', s: a.shortName || '', t: t.name, lg: lg.key, ...(a.citizenship === 'South Korea' ? { kr: 1 } : {}) });
+        }
+      }));
+    }
+    console.log(lg.key, 'players so far', seen.size);
+  }
+  if (seen.size < 500) { console.log('선수 명단을 충분히 받지 못해 기존 파일을 둡니다.', seen.size); return; }
+  fs.writeFileSync(file, JSON.stringify({ updatedAt: new Date().toISOString(), players: [...seen.values()] }));
+  console.log('players saved', seen.size, 'teams', teams, 'failed', failed, 'korean', [...seen.values()].filter(p => p.kr).map(p => p.n + '/' + p.t).join(', '));
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === 'fetch') await doFetch(rest);
 else if (cmd === 'push') await doPush(rest);
 else if (cmd === 'check') doCheck();
+else if (cmd === 'players') await doPlayers(rest);
 else console.log('usage: build.mjs fetch|push|check');
